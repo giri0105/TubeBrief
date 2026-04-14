@@ -1,0 +1,4 @@
+Flask
+python-dotenv
+youtube-transcript-api
+groq

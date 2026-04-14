@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TubeBrief is an AI YouTube summarizer that turns videos into quick, smart summaries.">
+    <title>TubeBrief - AI Video Intelligence Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="theme-dark">
+    <nav class="navbar">
+        <div class="brand">
+            <span class="brand-mark">TB</span>
+            <div>
+                <p class="brand-title">TubeBrief</p>
+                <p class="brand-subtitle">AI Video Intelligence Studio</p>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <label class="switch">
+                <input id="theme-toggle" type="checkbox" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </nav>
+
+    <main class="page">
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">Next-Gen Summaries</p>
+                <h1>Summaries that feel like a human expert wrote them.</h1>
+                <p class="subtitle">Analyze any YouTube video with AI. Get structured insights, clean takeaways, and timeline highlights in seconds.</p>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <p>Modes</p>
+                        <h3>Quick · Detailed · Beginner</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Output</p>
+                        <h3>JSON-structured</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-orb"></div>
+        </section>
+
+        <section class="panel">
+            <form id="summary-form" class="input-card">
+                <div class="field-group">
+                    <label>Video URL</label>
+                    <input
+                        id="video-url"
+                        type="url"
+                        name="video_url"
+                        placeholder="Paste a YouTube link"
+                        required
+                    >
+                </div>
+                <div class="field-row">
+                    <label>
+                        Mode
+                        <select id="mode" name="mode" aria-label="AI mode">
+                            <option value="detailed" selected>Detailed Mode</option>
+                            <option value="quick">Quick Mode</option>
+                            <option value="beginner">Beginner Mode</option>
+                        </select>
+                    </label>
+                    <label>
+                        Summary Length
+                        <select id="summary-length" name="summary_length" aria-label="Summary length">
+                            <option value="detailed" selected>Detailed</option>
+                            <option value="short">Quick</option>
+                        </select>
+                    </label>
+                    <label class="toggle">
+                        <input id="beginner-toggle" type="checkbox" name="explain_like_beginner">
+                        Explain Like Beginner
+                    </label>
+                </div>
+                <button id="submit-btn" type="submit" class="primary-btn">Analyze Video</button>
+            </form>
+
+            <div id="spinner" class="loading hidden" aria-live="polite">
+                <div class="spinner"></div>
+                <p>Analyzing video with AI...</p>
+            </div>
+            <p id="error-message" class="error hidden"></p>
+
+            <section class="ask-panel">
+                <h3>Ask the Video</h3>
+                <p class="muted">Ask specific questions like “Explain this simply” or “What is the main argument?”</p>
+                <div class="ask-grid">
+                    <input id="ask-question" type="text" placeholder="Ask a question about the video">
+                    <button id="ask-btn" type="button" class="secondary-btn">Ask</button>
+                </div>
+                <div id="ask-answer" class="answer-card hidden"></div>
+            </section>
+        </section>
+
+        <section id="result" class="panel hidden">
+            <div class="result-grid">
+                <div class="thumbnail-card">
+                    <img id="thumbnail" alt="Video thumbnail">
+                </div>
+                <div class="summary-header">
+                    <p class="section-label">Generated summary</p>
+                    <div class="header-row">
+                        <h2 id="summary-title">TubeBrief Summary</h2>
+                        <span id="video-type-badge" class="type-badge hidden"></span>
+                    </div>
+                    <div class="insights-strip">
+                        <div>
+                            <p>Key takeaway</p>
+                            <span id="insight-takeaway">-</span>
+                        </div>
+                        <div>
+                            <p>Topic category</p>
+                            <span id="insight-topic">-</span>
+                        </div>
+                        <div>
+                            <p>Difficulty</p>
+                            <span id="insight-level">-</span>
+                        </div>
+                        <div>
+                            <p>Time saved</p>
+                            <span id="insight-saved">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="summary">Summary</button>
+                <button class="tab" data-tab="key-points">Key Points</button>
+                <button class="tab" data-tab="timeline">Timeline Highlights</button>
+                <button class="tab" data-tab="quiz">Quiz</button>
+                <button class="tab" data-tab="insights">AI Insights</button>
+            </div>
+
+            <div class="tab-panels">
+                <section class="tab-panel active" data-panel="summary">
+                    <div class="card-grid">
+                        <div class="summary-card" id="section-overview">
+                            <h3>Overview</h3>
+                            <div id="summary-overview" class="summary-copy"></div>
+                        </div>
+                        <div class="summary-card" id="section-explanation">
+                            <h3 id="explanation-heading">Detailed Explanation</h3>
+                            <div id="summary-explanation" class="summary-copy"></div>
+                        </div>
+                        <div class="summary-card" id="section-context">
+                            <h3>Context</h3>
+                            <div id="summary-real-world" class="summary-copy"></div>
+                        </div>
+                        <div class="summary-card" id="section-conclusion">
+                            <h3>Conclusion</h3>
+                            <div id="summary-conclusion" class="summary-copy"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-panel" data-panel="key-points">
+                    <div class="summary-card" id="section-key-points">
+                        <h3 id="key-points-heading">Key Points</h3>
+                        <ul id="summary-key-points" class="summary-list"></ul>
+                    </div>
+                </section>
+
+                <section class="tab-panel" data-panel="timeline">
+                    <div class="summary-card" id="section-timestamps">
+                        <h3>Timeline Highlights</h3>
+                        <ul id="summary-timestamps" class="summary-list"></ul>
+                    </div>
+                </section>
+
+                <section class="tab-panel" data-panel="quiz">
+                    <div class="summary-card">
+                        <h3>Quiz</h3>
+                        <p class="muted">Quiz generation has been disabled in the current build.</p>
+                    </div>
+                </section>
+
+                <section class="tab-panel" data-panel="insights">
+                    <div class="summary-card">
+                        <h3>AI Insights</h3>
+                        <p class="muted">Use the insights bar above to see the key takeaway, topic category, difficulty level, and time saved.</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
